@@ -28,20 +28,31 @@ const ALLOWED = { user: ['new', 'my'], dispatcher: ['dispatch', 'users', 'new'],
 
 function changePasswordDialog() {
   const u = user(); const isUser = u.role === 'user';
-  const f = (ph, ac) => h('input', { class: 'input', type: 'password', placeholder: ph, autocomplete: ac, ...(isUser ? { inputmode: 'numeric', maxlength: 6 } : {}) });
-  const o = f(isUser ? 'Jelenlegi PIN' : 'Jelenlegi jelszó', 'current-password'), n = f(isUser ? 'Új PIN (6 számjegy)' : 'Új jelszó (min. 8 karakter)', 'new-password'), c = f('Új jelszó / PIN mégegyszer', 'new-password');
+  const eyeField = (ph, ac) => {
+    const i = h('input', { class: 'input', type: 'password', placeholder: ph, autocomplete: ac, 'aria-label': ph, ...(isUser ? { inputmode: 'numeric', maxlength: 6 } : {}) });
+    const b = h('button', { class: 'eye', type: 'button', 'aria-label': 'Megjelenítés', onclick: () => { const sh2 = i.type === 'password'; i.type = sh2 ? 'text' : 'password'; b.replaceChildren(ic(sh2 ? 'eyeOff' : 'eye')); } }, ic('eye'));
+    return { i, w: h('div', { class: 'field', style: { marginBottom: '12px' } }, h('div', { class: 'inwrap' }, ic('lock'), i, b)) };
+  };
+  const O = eyeField(isUser ? 'Jelenlegi PIN' : 'Jelenlegi jelszó', 'current-password');
+  const N = eyeField(isUser ? 'Új PIN (6 számjegy)' : 'Új jelszó (min. 8 karakter)', 'new-password');
+  const C = eyeField(isUser ? 'Új PIN mégegyszer' : 'Új jelszó mégegyszer', 'new-password');
+  const o = O.i, n = N.i, c = C.i;
+  const meter = h('div', { class: 'hint', style: { marginBottom: '10px' } }, isUser ? 'A PIN pontosan 6 számjegy.' : 'Legalább 8 karakter; ajánlott kis- és nagybetű, szám és szimbólum keverése.');
+  if (!isUser) n.addEventListener('input', () => { const v = n.value; const k = [/[a-z]/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((r) => r.test(v)).length; meter.textContent = !v ? 'Legalább 8 karakter; ajánlott kis- és nagybetű, szám és szimbólum keverése.' : v.length < 8 ? 'Túl rövid (min. 8 karakter).' : (v.length >= 12 && k >= 3) ? 'Erős jelszó.' : k >= 3 ? 'Megfelelő jelszó – a hosszabb még erősebb.' : 'Gyenge – használjon nagybetűt, számot, szimbólumot.'; });
   const err = h('div', { class: 'err' });
   let sh;
   const save = h('button', { class: 'btn primary', type: 'button', onclick: async () => {
     err.textContent = '';
+    if (!o.value) { err.textContent = isUser ? 'Adja meg a jelenlegi PIN-t.' : 'Adja meg a jelenlegi jelszót.'; return; }
     if (n.value !== c.value) { err.textContent = 'A két új érték nem egyezik.'; return; }
     save.disabled = true;
-    try { await api('/auth/change-password', { method: 'POST', body: { old: o.value, new: n.value } }); toast(isUser ? 'A PIN módosítva.' : 'A jelszó módosítva.'); sh.close(); }
+    try { await api('/auth/change-password', { method: 'POST', body: { old: o.value, new: n.value } }); try { sessionStorage.removeItem('hhkcar_weakpw'); } catch {} document.querySelector('.weakpw')?.remove(); toast(isUser ? 'A PIN módosítva.' : 'A jelszó módosítva.'); sh.close(); }
     catch (e) { err.textContent = e.message; save.disabled = false; }
   } }, ic('check'), 'Módosítás');
   sh = openSheet(h('div', null, h('h3', null, isUser ? 'PIN módosítása' : 'Jelszó módosítása'),
-    h('div', { class: 'field', style: { marginBottom: '12px' } }, o), h('div', { class: 'field', style: { marginBottom: '12px' } }, n), h('div', { class: 'field' }, c), err,
+    O.w, N.w, C.w, meter, err,
     h('div', { class: 'row end', style: { marginTop: '14px' } }, h('button', { class: 'btn', onclick: () => sh.close() }, 'Mégsem'), save)));
+  setTimeout(() => o.focus(), 60);
 }
 function logout() { setSession(null); location.hash = '#/login'; }
 
@@ -56,10 +67,12 @@ function shell() {
     h('span', { class: 'av' }, initials(u.name || u.login_id)), h('span', { class: 'tx' }, h('b', null, u.name || u.login_id), h('small', null, ROLE[u.role])));
   document.addEventListener('click', () => (menu.hidden = true));
   const view = h('main', { id: 'view' });
+  let weak = false; try { weak = u.role !== 'user' && sessionStorage.getItem('hhkcar_weakpw') === '1'; } catch {}
+  const weakBanner = weak ? h('div', { class: 'lockline weakpw', style: { background: 'rgba(212,81,58,.14)', borderColor: 'rgba(212,81,58,.45)', color: 'var(--text)' } }, ic('info'), h('span', { style: { flex: 1 } }, 'Rövid / alapértelmezett jelszóval lépett be. Kérjük, módosítsa a jelszavát.'), h('button', { class: 'btn sm primary', type: 'button', onclick: changePasswordDialog }, ic('key'), 'Jelszó módosítása')) : null;
   const banner = u.role !== 'user' && !mailConfigured ? h('div', { class: 'lockline', style: { background: 'rgba(230,182,80,.14)', borderColor: 'rgba(230,182,80,.4)', color: 'var(--warn)' } }, ic('info'), 'Az e-mail küldés még nincs beállítva (MAIL_WEBHOOK_URL) – a rendszer a leveleket nem tudja kiküldeni, a műveletek így is naplózódnak.') : null;
   app.replaceChildren(h('div', { class: 'shell' },
-    h('header', { class: 'topbar glass' }, h('a', { class: 'brand', href: HOME[u.role] }, h('img', { class: 'logo', src: '/assets/nke-logo.png', alt: 'Nemzeti Közszolgálati Egyetem', width: 40, height: 40 }), h('span', { class: 't' }, 'HHKcar')), h('nav', { class: 'nav', 'aria-label': 'Főmenü' }, links), h('div', { class: 'tools' }, themeButton(), who)),
-    menu, banner, view,
+    h('header', { class: 'topbar glass' }, h('a', { class: 'brand', href: HOME[u.role] }, h('img', { class: 'logo', src: '/assets/nke-logo.png', alt: 'Nemzeti Közszolgálati Egyetem', width: 40, height: 40 }), h('span', { class: 't' }, 'HHKcar')), h('nav', { class: 'nav', 'aria-label': 'Főmenü' }, links), h('div', { class: 'tools' }, h('button', { class: 'iconbtn', type: 'button', title: u.role === 'user' ? 'PIN módosítása' : 'Jelszó módosítása', 'aria-label': u.role === 'user' ? 'PIN módosítása' : 'Jelszó módosítása', onclick: changePasswordDialog }, ic('key')), themeButton(), who)),
+    menu, weakBanner, banner, view,
     h('footer', { class: 'hint', style: { textAlign: 'center', marginTop: '28px' } }, `HHKcar v${VERSION} · ${VERSION_DATE} · NKE HHK Katonai Távoktatási és Vizsgaközpont`)));
   return { view, links };
 }

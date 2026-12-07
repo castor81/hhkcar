@@ -1,5 +1,9 @@
 # Változásnapló
 
+## v1.2.1 – 2026-12-07
+* Jelszó / PIN módosítása: látható kulcs-gomb a fejlécben (master, diszpécser, felhasználó), megjelenítés-ikon, erősségjelzés és hibaüzenetek a párbeszédablakban.
+* Rövid (12 karakternél rövidebb) jelszóval belépő master / diszpécser figyelmeztető sávot kap a jelszó módosítására.
+
 ## v1.2.0 – 2026-12-07
 * Arculat: az NKE emblémája a fejlécben, a belépő és a visszaigazoló oldalon, valamint favicon (assets/).
 

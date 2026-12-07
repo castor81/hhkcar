@@ -46,6 +46,7 @@ export function loginView(onDone) {
     btn.disabled = true; btn.firstChild.textContent = 'Belépés…';
     try {
       const r = await api('/auth/login', { method: 'POST', body: { id: loginId, secret }, auth: false });
+      try { if (r.user.role !== 'user' && secret.length < 12) sessionStorage.setItem('hhkcar_weakpw', '1'); else sessionStorage.removeItem('hhkcar_weakpw'); } catch {}
       setSession({ token: r.token, user: r.user });
       onDone();
     } catch (ex) {
