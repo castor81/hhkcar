@@ -29,7 +29,7 @@ export function dispatchView(nav) {
     try {
       const fresh = await fetchMonth(); const before = new Map(all.map((r) => [r.id, r.status]));
       const changes = fresh.filter((r) => before.has(r.id) && before.get(r.id) !== r.status && r.responded_via === 'email');
-      all = fresh; stamp(); draw();
+      all = fresh; if (changes.some((r) => r.status === 'deleted')) delOpen = true; stamp(); draw();
       for (const r of changes) toast(r.status === 'confirmed' ? `${r.req_no}: az igénylő megerősítette az igényt.` : `${r.req_no}: az igénylő törölte az igényt.`, r.status === 'confirmed' ? 'ok' : 'warn', 8000);
       if (manual) toast('A lista frissítve.', 'ok', 1500);
     } catch (e) { if (manual) toast(e.message, 'err'); }
@@ -139,7 +139,7 @@ export function dispatchView(nav) {
         const confirmBtn = r.status === 'submitted' || r.status === 'confirm_pending'
           ? h('button', { class: 'btn sm ' + (r.status === 'submitted' ? 'primary' : ''), type: 'button', title: 'E-mail küldése az igénylőnek megerősítő gombokkal', onclick: (e) => { e.stopPropagation(); askConfirm(r, e.currentTarget); } }, ic('send'), r.status === 'submitted' ? 'Megerősítés kérése' : 'Újrakérés') : null;
         const delBtn = r.status !== 'deleted' ? h('button', { class: 'btn sm danger', type: 'button', 'aria-label': 'Igény törlése', title: 'Igény törlése', onclick: (e) => { e.stopPropagation(); del(r); } }, ic('trash')) : null;
-        tb.append(h('tr', { class: 'req', onclick: () => detail(r) }, ...COLS.map((c, i) => cell(r, c, i)), h('td', { class: 'act' }, h('div', { class: 'row', style: { flexWrap: 'nowrap', justifyContent: 'flex-end' } }, confirmBtn, delBtn))));
+        tb.append(h('tr', { class: 'req st-' + r.status, onclick: () => detail(r) }, ...COLS.map((c, i) => cell(r, c, i)), h('td', { class: 'act' }, h('div', { class: 'row', style: { flexWrap: 'nowrap', justifyContent: 'flex-end' } }, confirmBtn, delBtn))));
       }
     }
     return h('div', { class: 'tablewrap glass' }, h('table', { class: 'grid' }, h('thead', null, h('tr', null, ...COLS.map((c) => h('th', null, c.h)), h('th', null, 'Műveletek'))), tb));

@@ -270,6 +270,11 @@ table.grid th{position:sticky;top:0;z-index:2;background:var(--thead);backdrop-f
 table.grid td{padding:10px;border-bottom:1px solid var(--edge2);vertical-align:top}
 table.grid tr.req{transition:background .15s;cursor:pointer}
 table.grid tr.req:hover td{background:var(--row-hover)}
+table.grid tr.req.st-confirmed td{background:rgba(88,150,60,.26)}
+table.grid tr.req.st-confirmed:hover td{background:rgba(88,150,60,.36)}
+table.grid tr.req.st-deleted td{background:rgba(190,60,45,.26)}
+table.grid tr.req.st-deleted:hover td{background:rgba(190,60,45,.36)}
+table.grid tr.req.st-confirmed td.act,table.grid tr.req.st-deleted td.act{background:none}
 table.grid tr.day td{background:var(--dayband);font-family:var(--font-head);font-weight:700;font-size:.95rem;padding:9px 12px;border-bottom:1px solid var(--edge);position:sticky;left:0}
 table.grid tr.day small{font-family:var(--font);font-weight:600;color:var(--muted);margin-left:10px;font-size:.72rem}
 table.grid td.nap{font-weight:700;white-space:nowrap}

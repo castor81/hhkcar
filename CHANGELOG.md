@@ -1,5 +1,9 @@
 # Változásnapló
 
+## v1.1.2 – 2026-12-07
+* Javítás: az e-mailes megerősítő oldal (respond.html) üres maradt, mert a CSP tiltotta az inline scriptet – a kód külső fájlba (js/respond.js, js/theme-init.js) került.
+* Diszpécseri lista: a megerősített igény sora zöld, a törölt (pl. igénylő által e-mailben törölt) soré piros; igénylői törlés beérkezésekor a „Törölt igények” szakasz automatikusan kinyílik.
+
 ## v1.1.1 – 2026-12-07
 * Mobil UI: a háttér villogásának javítása – érintőképernyőn / keskeny kijelzőn statikus háttér, kisebb üvegblur-erősség (az animált, elmosott foltok és a backdrop-filter együtt képkockánként újrafestettek).
 
