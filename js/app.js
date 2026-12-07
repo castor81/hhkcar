@@ -58,7 +58,7 @@ function shell() {
   const view = h('main', { id: 'view' });
   const banner = u.role !== 'user' && !mailConfigured ? h('div', { class: 'lockline', style: { background: 'rgba(230,182,80,.14)', borderColor: 'rgba(230,182,80,.4)', color: 'var(--warn)' } }, ic('info'), 'Az e-mail küldés még nincs beállítva (MAIL_WEBHOOK_URL) – a rendszer a leveleket nem tudja kiküldeni, a műveletek így is naplózódnak.') : null;
   app.replaceChildren(h('div', { class: 'shell' },
-    h('header', { class: 'topbar glass' }, h('a', { class: 'brand', href: HOME[u.role] }, h('span', { class: 'mark' }, ic('route')), h('span', { class: 't' }, 'HHKcar')), h('nav', { class: 'nav', 'aria-label': 'Főmenü' }, links), h('div', { class: 'tools' }, themeButton(), who)),
+    h('header', { class: 'topbar glass' }, h('a', { class: 'brand', href: HOME[u.role] }, h('img', { class: 'logo', src: '/assets/nke-logo.png', alt: 'Nemzeti Közszolgálati Egyetem', width: 40, height: 40 }), h('span', { class: 't' }, 'HHKcar')), h('nav', { class: 'nav', 'aria-label': 'Főmenü' }, links), h('div', { class: 'tools' }, themeButton(), who)),
     menu, banner, view,
     h('footer', { class: 'hint', style: { textAlign: 'center', marginTop: '28px' } }, `HHKcar v${VERSION} · ${VERSION_DATE} · NKE HHK Katonai Távoktatási és Vizsgaközpont`)));
   return { view, links };

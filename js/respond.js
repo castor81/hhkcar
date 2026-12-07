@@ -6,7 +6,7 @@ initTheme();
 const q = new URLSearchParams(location.search); const t = q.get('t') || ''; const pre = q.get('a');
 const app = document.getElementById('app');
 const card = (...k) => h('div', { class: 'glass', style: { width: 'min(640px,100%)', padding: '28px', borderRadius: '28px' } }, h('div', { style: { float: 'right' } }, themeButton()),
-  h('div', { class: 'brand', style: { paddingLeft: 0, marginBottom: '14px' } }, h('span', { class: 'mark' }, ic('route')), 'HHKcar'), ...k);
+  h('div', { class: 'brand', style: { paddingLeft: 0, marginBottom: '14px' } }, h('img', { class: 'logo', src: '/assets/nke-logo.png', alt: 'NKE', width: 40, height: 40 }), 'HHKcar'), ...k);
 function message(icon, title, text, tone) {
   app.replaceChildren(card(h('div', { style: { textAlign: 'center', padding: '14px 0' } }, h('div', { class: 'ring', style: { width: '84px', height: '84px', borderRadius: '50%', margin: '0 auto 16px', display: 'grid', placeItems: 'center', fontSize: '2.2rem', background: tone === 'bad' ? 'var(--red)' : 'linear-gradient(135deg,var(--accent2),var(--accent))', color: tone === 'bad' ? '#fff' : 'var(--accent-ink)' } }, ic(icon)), h('h1', { style: { fontSize: '1.7rem', marginBottom: '8px' } }, title), h('p', { class: 'hint' }, text))));
 }

@@ -75,6 +75,8 @@ html[data-theme=light] .bg i{opacity:.6}
 .shell{max-width:1500px;margin:0 auto;padding:16px 16px 110px}
 .topbar{display:flex;align-items:center;gap:14px;padding:10px 14px;margin-bottom:18px;position:sticky;top:10px;z-index:30;border-radius:999px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:1.35rem;text-decoration:none;color:var(--text);padding-left:6px}
+.brand .logo{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.logo-big{width:104px;height:104px;object-fit:contain;margin-bottom:6px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.4))}
 .brand .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent2),var(--accent));color:var(--accent-ink);font-size:.95rem;box-shadow:0 6px 18px rgba(181,133,15,.45)}
 .nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px}
 .nav::-webkit-scrollbar{display:none}

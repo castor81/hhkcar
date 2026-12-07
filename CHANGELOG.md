@@ -1,5 +1,8 @@
 # Változásnapló
 
+## v1.2.0 – 2026-12-07
+* Arculat: az NKE emblémája a fejlécben, a belépő és a visszaigazoló oldalon, valamint favicon (assets/).
+
 ## v1.1.3 – 2026-12-07
 * Az igénylő e-mailes „Törlés kérése” válasza már nem töröl: új „Törlést kért” állapot, pirosan jelölve a diszpécseri listán (aktív igények között marad). A tényleges törlés joga a diszpécseré / masteré.
 * Migráció: 20261207_002_delete_requested.sql.

@@ -62,7 +62,7 @@ export function loginView(onDone) {
     h('div', { class: 'login glass' },
       h('span', { class: 'notch tl' }), h('span', { class: 'notch br' }),
       h('div', { class: 'top-tools' }, themeButton()),
-      h('div', { style: { display: 'grid', placeItems: 'center' } }, h('div', { class: 'brand' }, h('span', { class: 'mark' }, ic('route')))),
+      h('div', { style: { display: 'grid', placeItems: 'center' } }, h('img', { class: 'logo-big', src: '/assets/nke-logo.png', alt: 'Nemzeti Közszolgálati Egyetem', width: 104, height: 104 })),
       h('h1', null, 'HHK', h('em', null, 'car')),
       h('div', { class: 'sub' }, 'Gépjárműigénylő és diszpécser rendszer'),
       form));
