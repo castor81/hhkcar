@@ -13,12 +13,32 @@ export function dispatchView(nav) {
   const body = h('div');
 
   /* ---------- adatok ---------- */
+  async function fetchMonth() { const { from, to } = monthRange(Y, M); return (await api(`/requests?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)).requests; }
   async function load() {
     loading = true; loadErr = ''; draw();
-    try { const { from, to } = monthRange(Y, M); all = (await api(`/requests?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)).requests; }
+    try { all = await fetchMonth(); stamp(); }
     catch (e) { loadErr = e.message; all = []; }
     loading = false; draw();
   }
+  /* csendes frissítés: az igénylő e-mailes válasza (megerősítés / törlés) magától megjelenik */
+  const hhmm = () => new Date().toLocaleTimeString('hu-HU', { timeZone: 'Europe/Budapest', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const stamp = () => { if (syncEl) syncEl.textContent = 'Frissítve: ' + hhmm(); };
+  let busy = false;
+  async function refresh(manual) {
+    if (busy || loading) return; busy = true;
+    try {
+      const fresh = await fetchMonth(); const before = new Map(all.map((r) => [r.id, r.status]));
+      const changes = fresh.filter((r) => before.has(r.id) && before.get(r.id) !== r.status && r.responded_via === 'email');
+      all = fresh; stamp(); draw();
+      for (const r of changes) toast(r.status === 'confirmed' ? `${r.req_no}: az igénylő megerősítette az igényt.` : `${r.req_no}: az igénylő törölte az igényt.`, r.status === 'confirmed' ? 'ok' : 'warn', 8000);
+      if (manual) toast('A lista frissítve.', 'ok', 1500);
+    } catch (e) { if (manual) toast(e.message, 'err'); }
+    busy = false;
+  }
+  let syncEl = null, delOpen = false;
+  const timer = setInterval(() => { if (!root.isConnected) { clearInterval(timer); document.removeEventListener('visibilitychange', onVis); return; } if (!document.hidden) refresh(false); }, 20000);
+  const onVis = () => { if (!document.hidden && root.isConnected) refresh(false); };
+  document.addEventListener('visibilitychange', onVis);
   const patchLocal = (id, p) => { const r = all.find((x) => x.id === id); if (r) Object.assign(r, p); };
 
   /* ---------- műveletek ---------- */
@@ -139,7 +159,7 @@ export function dispatchView(nav) {
         h('div', { class: 'stat glass' }, h('b', null, deleted.length), h('span', null, 'Törölt'))),
       loading ? h('div', { class: 'glass empty' }, 'Betöltés…') : loadErr ? h('div', { class: 'glass empty', style: { color: 'var(--danger)' } }, loadErr, h('div', null, h('button', { class: 'btn sm', onclick: load, style: { marginTop: '10px' } }, 'Újra')))
         : h('div', null, h('h2', { style: { margin: '4px 6px 10px', fontSize: '1.2rem' } }, monthLabel(Y, M)), table(shown),
-          h('details', { class: 'deleted-sec glass' }, h('summary', null, ic('trash'), `Törölt igények (${deleted.length})`), shownDel.length || !deleted.length ? table(shownDel, true) : h('div', { class: 'empty' }, 'A szűrésnek nincs törölt találata.'))));
+          h('details', { class: 'deleted-sec glass', open: delOpen, ontoggle: (e) => { delOpen = e.currentTarget.open; } }, h('summary', null, ic('trash'), `Törölt igények (${deleted.length})`), shownDel.length || !deleted.length ? table(shownDel, true) : h('div', { class: 'empty' }, 'A szűrésnek nincs törölt találata.'))));
   }
 
   async function doExport(kind) {
@@ -160,6 +180,7 @@ export function dispatchView(nav) {
       h('input', { class: 'input search', placeholder: 'Keresés (név, útvonal, szervezet…)', 'aria-label': 'Keresés', oninput: debounce((e) => { F.q = e.target.value.trim(); draw(); }, 200) }),
       sel('status', 'Minden állapot', Object.entries(STATUS).filter(([k]) => k !== 'deleted')), sel('type', 'Minden feladat', TASK_TYPES.map((t) => [t, t])), sel('vehicle', 'Minden jármű', VEHICLES.map((v) => [v.id, v.id])),
       h('span', { class: 'grow' }),
+      (syncEl = h('span', { class: 'hint nowrap' }, '')), h('button', { class: 'iconbtn', type: 'button', title: 'Lista frissítése', 'aria-label': 'Lista frissítése', onclick: () => refresh(true) }, ic('refresh')),
       h('button', { class: 'btn', onclick: () => doExport('xlsx') }, ic('download'), 'Excel'),
       h('button', { class: 'btn', onclick: () => doExport('pdf') }, ic('file'), 'PDF'),
       h('button', { class: 'btn primary', onclick: monthlyCall }, ic('bell'), 'Felhívás havi gépjárműigények rögzítésére')),

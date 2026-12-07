@@ -1,8 +1,8 @@
-// HHKcar API v1.0.0 (2026-12-07) – Supabase Edge Function
+// HHKcar API v1.1.0 (2026-12-07) – Supabase Edge Function
 // Auth: saját, HMAC-aláírt munkamenet-token (verify_jwt: false). Adatbázis: hhkcar séma, közvetlen Postgres-kapcsolat.
 import postgres from "npm:postgres@3.4.4";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false, idle_timeout: 20, connect_timeout: 15 });
 const APP_URL = (Deno.env.get("APP_URL") ?? "https://hhkcar.vercel.app").replace(/\/$/, "");
 const MAIL_WEBHOOK_URL = Deno.env.get("MAIL_WEBHOOK_URL") ?? "";
@@ -390,9 +390,23 @@ async function monthlyCall(a: Actor, body: any, req: Request) {
 }
 
 // ---------- felhasználók (master) ----------
-async function listUsers() {
-  const rows = await sql`select id, login_id, role, email, name, rank, org_unit, active, last_login, created_at, created_by, locked_until, pass_changed_at from hhkcar.users order by role, created_at`;
+async function listUsers(a: Actor) {
+  const rows = await sql`select id, login_id, role, email, name, rank, org_unit, active, last_login, created_at, created_by, locked_until, pass_changed_at from hhkcar.users
+    ${a.role === "master" ? sql`` : sql`where role = 'user'`} order by role, created_at`;
   return { users: rows };
+}
+async function deleteUser(a: Actor, id: string, req: Request) {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new HttpError(404, "A felhasználó nem található.");
+  const [u] = await sql`select id, login_id, role, email, name from hhkcar.users where id = ${id}`;
+  if (!u) throw new HttpError(404, "A felhasználó nem található.");
+  if (u.role !== "user") throw new HttpError(400, "Master / diszpécser fiók nem törölhető.");
+  const [{ n }] = await sql`select count(*)::int as n from hhkcar.requests where user_id = ${id}`;
+  await sql.begin(async (tx) => {
+    await tx`update hhkcar.requests set user_id = null where user_id = ${id}`;
+    await tx`delete from hhkcar.users where id = ${id}`;
+  });
+  await audit({ id: a.id, label: label(a), role: a.role }, "user_deleted", "user", id, `Felhasználó törölve: ${u.login_id}${n ? ` (${n} igénye megmaradt)` : ""}`, { name: u.name, requests_kept: n }, ipOf(req));
+  return { ok: true, requests_kept: n };
 }
 function credentialMail(u: any, pin: string) {
   const html = mailShell("Hozzáférés a HHKcar gépjárműigénylő felülethez",
@@ -519,9 +533,10 @@ Deno.serve(async (req) => {
       await audit({ id: a.id, label: label(a), role: a.role }, body.action, "export", null, clean(body.summary, 300) || "Export", { rows: Number(body.rows) || 0, period: clean(body.period, 40) }, ipOf(req));
       return json({ ok: true });
     }
+    if (seg[0] === "users" && seg.length === 3 && seg[2] === "delete" && m === "POST") { needStaff(a); return json(await deleteUser(a, seg[1], req)); }
+    if (seg[0] === "users" && seg.length === 1 && m === "GET") { needStaff(a); return json(await listUsers(a)); }
     if (seg[0] === "users") {
       needMaster(a);
-      if (m === "GET" && seg.length === 1) return json(await listUsers());
       if (m === "POST" && seg.length === 1) return json(await createUser(a, body, req), 201);
       if (m === "PATCH" && seg.length === 2) return json(await patchUser(a, seg[1], body, req));
       if (m === "POST" && seg[2] === "reset-pin") return json(await resetPin(a, seg[1], body, req));

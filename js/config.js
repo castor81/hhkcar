@@ -1,5 +1,5 @@
 // HHKcar – konfiguráció
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 export const VERSION_DATE = '2026-12-07';
 export const API_BASE = 'https://xaklmjaexyhcbztklyqf.supabase.co/functions/v1/hhkcar-api';
 export const TASK_TYPES = ['személyszállítás', 'teherszállítás', 'veszélyes anyag szállítás', 'FE anyagszállítás', 'egyéb'];

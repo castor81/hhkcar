@@ -306,7 +306,8 @@ table.grid .eq{display:block;color:var(--accent-text);font-size:.75rem;font-weig
 .chart .cap{color:var(--muted);font-size:.76rem;margin-bottom:10px}
 .chart canvas{max-height:300px}
 .cv{position:relative;height:280px}
-.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:16px;margin-bottom:14px;border-radius:20px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 20px;align-items:start;padding:16px;margin-bottom:14px;border-radius:20px}
+.filters .row .input{min-width:0;flex:1 1 130px}
 .multi{display:flex;flex-wrap:wrap;gap:6px}
 .multi .pill{padding:6px 12px;font-size:.76rem}
 .heat{display:grid;grid-template-columns:44px repeat(24,1fr);gap:3px;font-size:.65rem;color:var(--muted)}

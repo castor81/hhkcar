@@ -150,7 +150,7 @@ export function analyticsView() {
   const ymd = (y, m, d) => `${y}-${z(m)}-${z(d)}`;
   const n0 = nowBp();
   const filters = h('div', { class: 'filters glass' },
-    h('div', { class: 'field' }, h('label', null, 'Időszak (igénybevétel kezdete)'), h('div', { class: 'row', style: { flexWrap: 'nowrap' } }, fromIn, toIn),
+    h('div', { class: 'field' }, h('label', null, 'Időszak (igénybevétel kezdete)'), h('div', { class: 'row', style: { gap: '8px' } }, fromIn, toIn),
       h('div', { class: 'row', style: { marginTop: '6px', gap: '6px' } },
         preset('Ez a hónap', () => [ymd(n0.y, n0.m, 1), ymd(n0.y, n0.m, new Date(Date.UTC(n0.y, n0.m, 0)).getUTCDate())]),
         preset('Elmúlt 90 nap', () => { const t = new Date(Date.now() - 90 * 864e5).toISOString(); return [dayKey(t), dayKey(new Date().toISOString())]; }),

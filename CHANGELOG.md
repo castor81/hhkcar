@@ -1,5 +1,11 @@
 # Változásnapló
 
+## v1.1.0 – 2026-12-07
+* Diszpécseri lista: automatikus (20 mp-es) és fókuszváltáskor történő frissítés + kézi frissítés gomb; az igénylő e-mailes megerősítése / törlése így megjelenik, értesítéssel.
+* Felhasználók menü a diszpécsernek is; felhasználótörlés gomb (diszpécser és master). A törölt felhasználó igényei megmaradnak, a napló rögzíti a törlést.
+* Analitika: a szűrősáv elemei nem fedik egymást.
+* n8n levélküldő workflow exportja: docs/n8n-hhkcar-mail.json (a token cserélendő).
+
 ## v1.0.0 – 2026-12-07
 * Első kiadás: háromszintű hozzáférés (master / diszpécser / felhasználó), PIN-es belépés.
 * Felhasználói igényűrlap: térképes hely- és menetvonal-kijelölés (zászlók), naptár + idő, görgethető számlapok, kétlépcsős véglegesítés, másolat e-mailben.

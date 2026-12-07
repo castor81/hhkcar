@@ -12,7 +12,7 @@ export const nav = (hash) => { if (location.hash === hash) window.dispatchEvent(
 
 const NAV = {
   user: [['#/new', 'plus', 'Új igény'], ['#/my', 'list', 'Igényeim']],
-  dispatcher: [['#/dispatch', 'list', 'Igénylista'], ['#/new', 'plus', 'Új igény']],
+  dispatcher: [['#/dispatch', 'list', 'Igénylista'], ['#/users', 'users', 'Felhasználók'], ['#/new', 'plus', 'Új igény']],
   master: [['#/dispatch', 'list', 'Igénylista'], ['#/users', 'users', 'Felhasználók'], ['#/audit', 'scroll', 'Napló'], ['#/analytics', 'chart', 'Analitika'], ['#/new', 'plus', 'Új igény']],
 };
 const HOME = { user: '#/new', dispatcher: '#/dispatch', master: '#/dispatch' };
@@ -24,7 +24,7 @@ const VIEWS = {
   audit: async () => (await import('./views/audit.js')).auditView,
   analytics: async () => (await import('./views/analytics.js')).analyticsView,
 };
-const ALLOWED = { user: ['new', 'my'], dispatcher: ['dispatch', 'new'], master: ['dispatch', 'users', 'audit', 'analytics', 'new'] };
+const ALLOWED = { user: ['new', 'my'], dispatcher: ['dispatch', 'users', 'new'], master: ['dispatch', 'users', 'audit', 'analytics', 'new'] };
 
 function changePasswordDialog() {
   const u = user(); const isUser = u.role === 'user';

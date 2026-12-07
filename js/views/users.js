@@ -2,9 +2,11 @@ import { h, ic, genPin, fmtDT } from '../util.js';
 import { api } from '../api.js';
 import { RANKS } from '../config.js';
 import { toast, openSheet, confirmDialog } from '../ui.js';
+import { user } from '../api.js';
 import { roleBadge } from '../render.js';
 
 export function usersView() {
+  const isMaster = user().role === 'master';
   const root = h('div', { class: 'view' });
   let users = [], pin = genPin();
   const list = h('div');
@@ -69,6 +71,10 @@ export function usersView() {
   /* ---------- lista ---------- */
   async function act(u, kind) {
     try {
+      if (kind === 'delete') {
+        if (!(await confirmDialog({ title: 'Felhasználó törlése', message: `${u.name ? u.name + ' – ' : ''}${u.email}: a fiók véglegesen törlődik, nem tud többé belépni. A korábban rögzített igényei megmaradnak. A művelet nem vonható vissza, a napló megőrzi a tényét.`, confirmText: 'Igen, törlöm', danger: true }))) return;
+        const r = await api(`/users/${u.id}/delete`, { method: 'POST', body: {} }); toast('Felhasználó törölve.'); load(); return r;
+      }
       if (kind === 'toggle') { await api(`/users/${u.id}`, { method: 'PATCH', body: { active: !u.active } }); toast(u.active ? 'Fiók letiltva.' : 'Fiók engedélyezve.'); load(); }
       else {
         const send = kind === 'send';
@@ -87,14 +93,15 @@ export function usersView() {
         h('td', { 'data-l': 'Utolsó belépés', class: 'nowrap' }, u.last_login ? fmtDT(u.last_login) : 'még nem lépett be'),
         h('td', { 'data-l': 'Állapot' }, h('span', { class: 'badge ' + (u.active ? 'confirmed' : 'deleted') }, u.active ? 'Aktív' : 'Letiltva'), u.locked_until && new Date(u.locked_until) > new Date() ? h('span', { class: 'sub' }, 'zárolva') : null),
         h('td', { class: 'act', style: { position: 'static', background: 'none' } }, u.role === 'user' ? h('div', { class: 'row', style: { flexWrap: 'nowrap' } },
-          h('button', { class: 'btn sm', onclick: () => act(u, 'send') }, ic('mail'), 'Új PIN + kiküldés'), h('button', { class: 'btn sm', onclick: () => act(u, 'show') }, ic('key'), 'Új PIN'),
-          h('button', { class: 'btn sm ' + (u.active ? 'danger' : 'ok'), onclick: () => act(u, 'toggle') }, u.active ? 'Tiltás' : 'Engedélyezés')) : h('span', { class: 'hint' }, 'saját jelszavát módosítja'))))))));
+          isMaster ? [h('button', { class: 'btn sm', onclick: () => act(u, 'send') }, ic('mail'), 'Új PIN + kiküldés'), h('button', { class: 'btn sm', onclick: () => act(u, 'show') }, ic('key'), 'Új PIN'),
+            h('button', { class: 'btn sm ' + (u.active ? 'danger' : 'ok'), onclick: () => act(u, 'toggle') }, u.active ? 'Tiltás' : 'Engedélyezés')] : null,
+          h('button', { class: 'btn sm danger', title: 'Felhasználó törlése', 'aria-label': 'Felhasználó törlése', onclick: () => act(u, 'delete') }, ic('trash'), 'Törlés')) : h('span', { class: 'hint' }, 'saját jelszavát módosítja'))))))));
   }
   async function load() { try { users = (await api('/users')).users; draw(); } catch (e) { list.replaceChildren(h('div', { class: 'glass empty', style: { color: 'var(--danger)' } }, e.message)); } }
 
   root.append(
-    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Felhasználók'), h('p', null, 'Regisztráció automatikus PIN-generálással; a belépési adatokat e-mailben küldheti ki.'))),
-    h('section', { class: 'glass sec' }, h('h2', null, ic('user'), 'Új felhasználó regisztrálása'),
+    h('div', { class: 'page-head' }, h('div', null, h('h1', null, 'Felhasználók'), h('p', null, isMaster ? 'Regisztráció automatikus PIN-generálással; a belépési adatokat e-mailben küldheti ki.' : 'A regisztrált felhasználók listája – a fiók törölhető.'))),
+    !isMaster ? null : h('section', { class: 'glass sec' }, h('h2', null, ic('user'), 'Új felhasználó regisztrálása'),
       h('div', { class: 'cols' }, h('div', { class: 'field' }, h('label', null, 'E-mail cím', h('span', { class: 'req' }, ' *')), email), h('div', { class: 'field' }, h('label', null, 'Név'), name), h('div', { class: 'field' }, h('label', null, 'Rendfokozat'), rank), h('div', { class: 'field' }, h('label', null, 'Szervezeti elem'), org)),
       h('datalist', { id: 'rk' }, RANKS.map((r) => h('option', { value: r }))),
       h('div', { class: 'row', style: { marginTop: '16px', alignItems: 'stretch' } },
@@ -103,7 +110,7 @@ export function usersView() {
           h('button', { class: 'btn', type: 'button', onclick: regen }, ic('dice'), 'Új PIN'),
           h('button', { class: 'btn', type: 'button', onclick: () => register(false) }, ic('check'), 'Regisztráció'),
           h('button', { class: 'btn primary', type: 'button', onclick: () => register(true) }, ic('send'), 'Regisztráció + kiküldés')))),
-    h('details', { class: 'glass deleted-sec', style: { marginBottom: '16px' } }, h('summary', null, ic('users'), 'Tömeges regisztráció (címlista beillesztése)'),
+    !isMaster ? null : h('details', { class: 'glass deleted-sec', style: { marginBottom: '16px' } }, h('summary', null, ic('users'), 'Tömeges regisztráció (címlista beillesztése)'),
       h('div', { style: { padding: '16px' } }, bulk, h('div', { class: 'row', style: { marginTop: '10px' } }, h('label', { class: 'check' }, bulkSend, 'Belépési adatok kiküldése e-mailben'), h('span', { class: 'grow' }), h('button', { class: 'btn primary', onclick: runBulk }, ic('plus'), 'Regisztráció indítása')), bulkOut)),
     list);
   load();
