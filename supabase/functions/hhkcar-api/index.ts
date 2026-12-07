@@ -1,8 +1,8 @@
-// HHKcar API v1.1.1 (2026-12-07) – Supabase Edge Function
+// HHKcar API v1.1.3 (2026-12-07) – Supabase Edge Function
 // Auth: saját, HMAC-aláírt munkamenet-token (verify_jwt: false). Adatbázis: hhkcar séma, közvetlen Postgres-kapcsolat.
 import postgres from "npm:postgres@3.4.4";
 
-const VERSION = "1.1.1";
+const VERSION = "1.1.3";
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false, idle_timeout: 20, connect_timeout: 15 });
 const APP_URL = (Deno.env.get("APP_URL") ?? "https://hhkcar.vercel.app").replace(/\/$/, "");
 const MAIL_WEBHOOK_URL = Deno.env.get("MAIL_WEBHOOK_URL") ?? "";
@@ -301,10 +301,10 @@ async function requestConfirmation(a: Actor, id: string, req: Request) {
   const t = await signToken({ typ: "resp", rid: id, n: nonce, exp });
   const link = (act: string) => `${APP_URL}/respond.html?t=${encodeURIComponent(t)}&a=${act}`;
   const html = mailShell("Kérjük, erősítse meg gépjárműigényét",
-    `<p style="font-size:14px;line-height:1.5">Tisztelt ${esc(r.contact_name)}!<br>Az alábbi gépjárműigénnyel kapcsolatban kérjük visszajelzését. Kérjük, kattintson a megfelelő gombra (a megerősítés a következő oldalon véglegesíthető).</p>${summaryHtml(r)}`,
-    `<div style="margin-top:18px">${btn(link("confirm"), "Igény megerősítése", C.olive)}${btn(link("delete"), "Igény törlése", C.red)}</div><p style="font-size:11px;color:#6b6a5f;margin-top:14px">A hivatkozások 14 napig érvényesek.</p>`);
+    `<p style="font-size:14px;line-height:1.5">Tisztelt ${esc(r.contact_name)}!<br>Az alábbi gépjárműigénnyel kapcsolatban kérjük visszajelzését. Kérjük, kattintson a megfelelő gombra (a válasz a következő oldalon véglegesíthető; törlést csak a diszpécser végezhet, Ön a törlés kérését jelezheti).</p>${summaryHtml(r)}`,
+    `<div style="margin-top:18px">${btn(link("confirm"), "Igény megerősítése", C.olive)}${btn(link("delete"), "Törlés kérése", C.red)}</div><p style="font-size:11px;color:#6b6a5f;margin-top:14px">A hivatkozások 14 napig érvényesek.</p>`);
   const m = await sendMail("confirm_request", r.contact_email, `HHKcar – igény megerősítése kérjük (${r.req_no})`, html,
-    `Kérjük, erősítse meg gépjárműigényét.\n\n${summaryText(r)}\n\nIgény megerősítése: ${link("confirm")}\nIgény törlése: ${link("delete")}`);
+    `Kérjük, erősítse meg gépjárműigényét.\n\n${summaryText(r)}\n\nIgény megerősítése: ${link("confirm")}\nTörlés kérése: ${link("delete")}`);
   await audit({ id: a.id, label: label(a), role: a.role }, "confirm_requested", "request", id, `Megerősítés kérve: ${r.req_no} → ${r.contact_email} (${m.status})`, { mail: m.status }, ipOf(req));
   return { ok: m.ok, mail: m, ...(m.ok ? {} : { links: { confirm: link("confirm"), delete: link("delete") } }) };
 }
@@ -359,10 +359,10 @@ async function respond(body: any, req: Request) {
     await sql`update hhkcar.requests set status = 'confirmed', responded_at = now(), responded_via = 'email', confirm_nonce = null, updated_at = now() where id = ${r.id}`;
     await audit(who, "request_confirmed", "request", r.id, `Igény megerősítve az igénylő által: ${r.req_no}`, {}, ipOf(req));
   } else {
-    await sql`update hhkcar.requests set status = 'deleted', responded_at = now(), responded_via = 'email', deleted_at = now(), deleted_by = ${who.label}, deleted_reason = 'Az igénylő törölte e-mailes visszajelzéssel', confirm_nonce = null, updated_at = now() where id = ${r.id}`;
-    await audit(who, "request_deleted", "request", r.id, `Igény törölve az igénylő által (e-mail): ${r.req_no}`, {}, ipOf(req));
+    await sql`update hhkcar.requests set status = 'delete_requested', responded_at = now(), responded_via = 'email', confirm_nonce = null, updated_at = now() where id = ${r.id}`;
+    await audit(who, "delete_requested", "request", r.id, `Az igénylő törlést kért (e-mail): ${r.req_no} – a törlésről a diszpécser dönt`, {}, ipOf(req));
   }
-  return { ok: true, status: act === "confirm" ? "confirmed" : "deleted", req_no: r.req_no };
+  return { ok: true, status: act === "confirm" ? "confirmed" : "delete_requested", req_no: r.req_no };
 }
 
 // ---------- havi felhívás ----------

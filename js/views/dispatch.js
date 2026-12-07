@@ -29,8 +29,8 @@ export function dispatchView(nav) {
     try {
       const fresh = await fetchMonth(); const before = new Map(all.map((r) => [r.id, r.status]));
       const changes = fresh.filter((r) => before.has(r.id) && before.get(r.id) !== r.status && r.responded_via === 'email');
-      all = fresh; if (changes.some((r) => r.status === 'deleted')) delOpen = true; stamp(); draw();
-      for (const r of changes) toast(r.status === 'confirmed' ? `${r.req_no}: az igénylő megerősítette az igényt.` : `${r.req_no}: az igénylő törölte az igényt.`, r.status === 'confirmed' ? 'ok' : 'warn', 8000);
+      all = fresh; stamp(); draw();
+      for (const r of changes) toast(r.status === 'confirmed' ? `${r.req_no}: az igénylő megerősítette az igényt.` : `${r.req_no}: az igénylő törlést kért – a törlésről Ön dönt.`, r.status === 'confirmed' ? 'ok' : 'warn', 10000);
       if (manual) toast('A lista frissítve.', 'ok', 1500);
     } catch (e) { if (manual) toast(e.message, 'err'); }
     busy = false;
@@ -71,7 +71,7 @@ export function dispatchView(nav) {
     let sh;
     const code = h('input', { class: 'input', value: r.task_code || '', placeholder: 'pl. NKE HHK', maxlength: 80 });
     const hist = [['Rögzítve', fmtDT(r.created_at)], r.confirm_requested_at ? ['Megerősítés kérve', fmtDT(r.confirm_requested_at)] : null,
-      r.responded_at ? ['Igénylői válasz', `${fmtDT(r.responded_at)} (e-mail)`] : null, r.status === 'deleted' ? ['Törölte', `${r.deleted_by || '–'} · ${fmtDT(r.deleted_at)}${r.deleted_reason ? ' · ' + r.deleted_reason : ''}`] : null].filter(Boolean);
+      r.responded_at ? [r.status === 'delete_requested' ? 'Az igénylő törlést kért' : 'Igénylői válasz', `${fmtDT(r.responded_at)} (e-mail)`] : null, r.status === 'deleted' ? ['Törölte', `${r.deleted_by || '–'} · ${fmtDT(r.deleted_at)}${r.deleted_reason ? ' · ' + r.deleted_reason : ''}`] : null].filter(Boolean);
     sh = openSheet(h('div', null,
       h('div', { class: 'row', style: { justifyContent: 'space-between', marginBottom: '8px' } }, h('h3', { style: { margin: 0 } }, 'Igény részletei'), statusBadge(r.status)),
       kvTable([...detailRows(r).filter(([k]) => k !== 'Feladat kód'), ...hist]),
@@ -80,6 +80,7 @@ export function dispatchView(nav) {
       h('div', { class: 'row end', style: { marginTop: '16px' } },
         r.status !== 'deleted' ? h('button', { class: 'btn danger', onclick: () => { sh.close(); del(r); } }, ic('trash'), 'Törlés') : null,
         h('button', { class: 'btn', onclick: () => resend(r) }, ic('mail'), 'Összesítő küldése'),
+        r.status === 'delete_requested' ? h('p', { class: 'hint', style: { color: 'var(--danger)', flex: '1 1 100%' } }, 'Az igénylő e-mailben törlést kért. A törlésről a diszpécser dönt (Törlés gomb).') : null,
         r.status === 'submitted' || r.status === 'confirm_pending' ? h('button', { class: 'btn primary', onclick: () => { sh.close(); askConfirm(r); } }, ic('send'), r.status === 'submitted' ? 'Megerősítés kérése' : 'Megerősítés újrakérése') : null)), { cls: 'wide' });
   }
 
@@ -155,6 +156,7 @@ export function dispatchView(nav) {
         h('div', { class: 'stat glass' }, h('b', null, cnt('submitted')), h('span', null, 'Beküldött')),
         h('div', { class: 'stat glass' }, h('b', null, cnt('confirm_pending')), h('span', null, 'Megerősítésre vár')),
         h('div', { class: 'stat glass' }, h('b', null, cnt('confirmed')), h('span', null, 'Megerősített')),
+        h('div', { class: 'stat glass' }, h('b', null, cnt('delete_requested')), h('span', null, 'Törlést kért')),
         h('div', { class: 'stat glass' }, h('b', null, active.reduce((a, r) => a + (r.passengers || 0), 0)), h('span', null, 'Szállítandó fő')),
         h('div', { class: 'stat glass' }, h('b', null, deleted.length), h('span', null, 'Törölt'))),
       loading ? h('div', { class: 'glass empty' }, 'Betöltés…') : loadErr ? h('div', { class: 'glass empty', style: { color: 'var(--danger)' } }, loadErr, h('div', null, h('button', { class: 'btn sm', onclick: load, style: { marginTop: '10px' } }, 'Újra')))

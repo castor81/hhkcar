@@ -1,5 +1,9 @@
 # Változásnapló
 
+## v1.1.3 – 2026-12-07
+* Az igénylő e-mailes „Törlés kérése” válasza már nem töröl: új „Törlést kért” állapot, pirosan jelölve a diszpécseri listán (aktív igények között marad). A tényleges törlés joga a diszpécseré / masteré.
+* Migráció: 20261207_002_delete_requested.sql.
+
 ## v1.1.2 – 2026-12-07
 * Javítás: az e-mailes megerősítő oldal (respond.html) üres maradt, mert a CSP tiltotta az inline scriptet – a kód külső fájlba (js/respond.js, js/theme-init.js) került.
 * Diszpécseri lista: a megerősített igény sora zöld, a törölt (pl. igénylő által e-mailben törölt) soré piros; igénylői törlés beérkezésekor a „Törölt igények” szakasz automatikusan kinyílik.

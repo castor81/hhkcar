@@ -7,7 +7,7 @@ const CHARTJS = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.
 /* validált kategorikus sorrend (zöld, kék, arany, rozsda, semleges) – a márkaszínekből */
 const CAT = { light: ['#5f7a1f', '#3f73b5', '#b5850f', '#b83a22', '#6b6f80'], dark: ['#8aa63c', '#6a92cc', '#c99420', '#d9584a', '#8c91a6'] };
 const TYPE_SLOT = { 'személyszállítás': 1, 'teherszállítás': 2, 'veszélyes anyag szállítás': 3, 'FE anyagszállítás': 0, 'egyéb': 4 };
-const STATUS_COL = { submitted: 2, confirm_pending: 1, confirmed: 0, deleted: 3 };
+const STATUS_COL = { submitted: 2, confirm_pending: 1, confirmed: 0, delete_requested: 3, deleted: 3 };
 const z = (n) => String(n).padStart(2, '0');
 
 const isDark = () => document.documentElement.dataset.theme === 'dark';
