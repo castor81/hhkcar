@@ -1,8 +1,8 @@
-// HHKcar API v1.1.0 (2026-12-07) – Supabase Edge Function
+// HHKcar API v1.1.1 (2026-12-07) – Supabase Edge Function
 // Auth: saját, HMAC-aláírt munkamenet-token (verify_jwt: false). Adatbázis: hhkcar séma, közvetlen Postgres-kapcsolat.
 import postgres from "npm:postgres@3.4.4";
 
-const VERSION = "1.1.0";
+const VERSION = "1.1.1";
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 3, prepare: false, idle_timeout: 20, connect_timeout: 15 });
 const APP_URL = (Deno.env.get("APP_URL") ?? "https://hhkcar.vercel.app").replace(/\/$/, "");
 const MAIL_WEBHOOK_URL = Deno.env.get("MAIL_WEBHOOK_URL") ?? "";

@@ -52,6 +52,16 @@ html[data-theme=light] .bg i{opacity:.6}
 .bg::after{content:"";position:absolute;inset:0;opacity:.5;
   background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.028) 0 1px,transparent 1px 26px),repeating-linear-gradient(-45deg,rgba(255,255,255,.02) 0 1px,transparent 1px 26px);
   mask-image:radial-gradient(80% 70% at 50% 40%,#000 30%,transparent 100%)}
+/* mobil / érintőképernyő: nincs mozgó, elmosott háttér (villogást okozott) – statikus, olcsó színátmenet */
+@media (max-width:820px),(hover:none) and (pointer:coarse){
+  .bg{height:100lvh;contain:strict}
+  .bg i{animation:none!important;filter:none;will-change:auto;opacity:1!important;background:radial-gradient(closest-side,var(--blob1),transparent)}
+  .bg .b2{background:radial-gradient(closest-side,var(--blob2),transparent);opacity:.7!important}
+  .bg .b3{background:radial-gradient(closest-side,var(--blob3),transparent);opacity:.7!important}
+  .bg .b4{background:radial-gradient(closest-side,var(--blob4),transparent);opacity:.5!important}
+  .bg .b1{opacity:.7!important}
+  .glass,.scrim,table.grid th,.login .notch{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+}
 @media (prefers-reduced-motion:reduce){.bg i{animation:none}*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 /* ---------- glass ---------- */

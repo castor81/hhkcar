@@ -1,5 +1,8 @@
 # Változásnapló
 
+## v1.1.1 – 2026-12-07
+* Mobil UI: a háttér villogásának javítása – érintőképernyőn / keskeny kijelzőn statikus háttér, kisebb üvegblur-erősség (az animált, elmosott foltok és a backdrop-filter együtt képkockánként újrafestettek).
+
 ## v1.1.0 – 2026-12-07
 * Diszpécseri lista: automatikus (20 mp-es) és fókuszváltáskor történő frissítés + kézi frissítés gomb; az igénylő e-mailes megerősítése / törlése így megjelenik, értesítéssel.
 * Felhasználók menü a diszpécsernek is; felhasználótörlés gomb (diszpécser és master). A törölt felhasználó igényei megmaradnak, a napló rögzíti a törlést.
