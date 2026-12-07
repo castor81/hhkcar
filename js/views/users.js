@@ -4,6 +4,7 @@ import { RANKS } from '../config.js';
 import { toast, openSheet, confirmDialog } from '../ui.js';
 import { user } from '../api.js';
 import { roleBadge } from '../render.js';
+import { importPanel } from './users-import.js';
 
 export function usersView() {
   const isMaster = user().role === 'master';
@@ -110,6 +111,7 @@ export function usersView() {
           h('button', { class: 'btn', type: 'button', onclick: regen }, ic('dice'), 'Új PIN'),
           h('button', { class: 'btn', type: 'button', onclick: () => register(false) }, ic('check'), 'Regisztráció'),
           h('button', { class: 'btn primary', type: 'button', onclick: () => register(true) }, ic('send'), 'Regisztráció + kiküldés')))),
+    !isMaster ? null : importPanel({ getUsers: () => users, reload: load }),
     !isMaster ? null : h('details', { class: 'glass deleted-sec', style: { marginBottom: '16px' } }, h('summary', null, ic('users'), 'Tömeges regisztráció (címlista beillesztése)'),
       h('div', { style: { padding: '16px' } }, bulk, h('div', { class: 'row', style: { marginTop: '10px' } }, h('label', { class: 'check' }, bulkSend, 'Belépési adatok kiküldése e-mailben'), h('span', { class: 'grow' }), h('button', { class: 'btn primary', onclick: runBulk }, ic('plus'), 'Regisztráció indítása')), bulkOut)),
     list);

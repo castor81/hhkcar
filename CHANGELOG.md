@@ -1,5 +1,8 @@
 # Változásnapló
 
+## v1.3.0 – 2026-12-07
+* Master: Excel import a Felhasználók oldalon. Mintaexcel letöltése, .xlsx feltöltése (húzással is), a felhasználók soronként megjelennek a kitöltött adatokkal és generált PIN-kóddal (szerkeszthető, újragenerálható). Soronként pulzáló „Regisztráció” és „Regisztráció + kiküldés” gomb; ellenőrzés (hibás vagy duplikált e-mail, már regisztrált cím), „Összes: regisztráció + kiküldés”, eredmény letöltése Excelben (PIN-ekkel).
+
 ## v1.2.1 – 2026-12-07
 * Jelszó / PIN módosítása: látható kulcs-gomb a fejlécben (master, diszpécser, felhasználó), megjelenítés-ikon, erősségjelzés és hibaüzenetek a párbeszédablakban.
 * Rövid (12 karakternél rövidebb) jelszóval belépő master / diszpécser figyelmeztető sávot kap a jelszó módosítására.

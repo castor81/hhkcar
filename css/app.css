@@ -373,3 +373,30 @@ table.grid .eq{display:block;color:var(--accent-text);font-size:.75rem;font-weig
   .stickybar .btn{flex:1}
 }
 @media print{.bg,.topbar,.toolbar,.stickybar{display:none!important}body{background:#fff;color:#000}}
+
+/* Excel import */
+.imp .imp-drop{display:flex;gap:14px;align-items:center;padding:16px 18px;border-radius:18px;border:1.5px dashed var(--edge);background:var(--field);cursor:pointer;transition:.25s var(--ease)}
+.imp .imp-drop:hover,.imp .imp-drop.over,.imp .imp-drop:focus-visible{border-color:var(--accent);background:var(--glass2);outline:none}
+.imp .imp-drop svg{width:26px;height:26px;color:var(--accent-text)}
+.imp-bar{margin-top:16px;align-items:center}
+.imp-list{margin-top:12px;display:grid;gap:8px}
+.imp [hidden]{display:none!important}
+.imp-head,.imp-row{display:grid;grid-template-columns:34px minmax(200px,2.2fr) minmax(120px,1.2fr) minmax(90px,.8fr) minmax(130px,1.2fr) 150px;gap:8px;align-items:center}
+.imp-head{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;padding:0 10px}
+.imp-row{padding:8px 10px;border-radius:16px;border:1px solid var(--edge2);background:var(--field)}
+.imp-row.done{background:rgba(110,160,60,.14);border-color:rgba(110,160,60,.45)}
+.imp-row.bad{background:rgba(212,81,58,.10);border-color:rgba(212,81,58,.4)}
+.imp-no{font-weight:700;color:var(--muted);text-align:center}
+.imp-row .input{padding:9px 11px;min-height:0;font-size:.85rem}
+.imp-pinbox{display:flex;align-items:center;gap:6px}
+.imp-pin{font-family:var(--font-head);font-weight:700;letter-spacing:.18em;font-size:1.05rem;padding:6px 10px;border-radius:10px;border:1px dashed var(--accent);background:var(--glass)}
+.iconbtn.sm{width:32px;height:32px}
+.imp-state{grid-column:2/5;text-align:left;font-size:.8rem;font-weight:600;color:var(--muted);min-height:20px}
+.imp-state.ok{color:var(--ok,#6ea03c)}.imp-state.warn{color:var(--warn)}.imp-state.err{color:var(--danger,#d4513a)}
+.imp-act{grid-column:5/7;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.btn.pulse{animation:imppulse 1.6s ease-in-out infinite}
+.btn.primary.pulse{animation-name:imppulse2}
+@keyframes imppulse{0%,100%{box-shadow:0 0 0 0 rgba(233,199,90,.0)}50%{box-shadow:0 0 0 6px rgba(233,199,90,.38)}}
+@keyframes imppulse2{0%,100%{box-shadow:0 0 0 0 rgba(233,199,90,.55);transform:scale(1)}50%{box-shadow:0 0 0 9px rgba(233,199,90,0);transform:scale(1.035)}}
+@media (max-width:1000px){.imp-head{display:none}.imp-row{grid-template-columns:34px 1fr 1fr}.imp-row>.imp-f:nth-child(2){grid-column:2/4}.imp-pinbox,.imp-state,.imp-act{grid-column:1/4}.imp-act{justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){.btn.pulse{animation:none}}
